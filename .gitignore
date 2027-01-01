@@ -5,8 +5,8 @@ __pycache__/
 *.pyc
 
 # 上游框架与模型权重（体积大，走 Release 下载）
-GPT-SoVITS/
-models/
+GPT-SoVITS
+models
 *.ckpt
 *.pth
 *.zip
