@@ -1,0 +1,25 @@
+# 虚拟环境
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# 上游框架与模型权重（体积大，走 Release 下载）
+GPT-SoVITS/
+models/
+*.ckpt
+*.pth
+*.zip
+
+# 运行产物
+outputs/
+voiceover/work/
+.cache/
+server.log
+*.log
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
