@@ -9,10 +9,13 @@
 
 基于 GPT-SoVITS v2 的满穗（穗穗）音色语音合成项目：一套可以直接跑起来的 Gradio 网页界面、三组官方训练权重、104 句语气参考音频，以及一套"提词稿到成品音频 + 字幕"的批量配音脚本。CPU 就能跑，不需要显卡。
 
-仓库只放代码和文档，模型权重与训练集放在 Release 里（约 740 MB），安装脚本会自动下载。
+仓库只放代码和文档，模型权重与训练集放在 Release 里，安装脚本会自动下载。
+
+Release 里有两个资源：`mansui-voice-v2.zip`（737 MB，GPT-SoVITS 说话模型）和 `mansui-sovits4.1.7z`（534 MB，Sovits 4.1 虚拟歌姬模型）。想从零开始照着做，直接看 **[docs/使用教程.md](docs/使用教程.md)**；本文件是完整手册，教程是浓缩版流程。
 
 ## 目录
 
+- [使用教程（推荐先看）](docs/使用教程.md)
 - [一、这是什么](#一这是什么)
 - [二、能做什么](#二能做什么)
 - [三、仓库结构](#三仓库结构)
@@ -57,7 +60,7 @@ GPT-SoVITS 是一个少样本语音克隆框架：给一段 3 到 10 秒的参�
 | 合成结果的发音校验 | 支持 | faster-whisper 回听打分，发音含糊的段落换参考音频重抽 |
 | 网页实时试听 | 支持 | Gradio 4，结果直接在页面播放并落盘到 `outputs/` |
 | 二次开发 | 支持 | `app.py` 里的 `TTS_PIPE.run(inputs)` 可以直接在 Python 里调用 |
-| 唱歌 / 虚拟歌姬 | 不支持 | 需要 Sovits 4.1 或 So-VITS-SVC，本仓库不包含 |
+| 唱歌 / 虚拟歌姬 | 另用 Sovits 4.1 | Release 里的 `mansui-sovits4.1.7z` 是 Sovits 4.1（so-vits-svc 4.1-Stable）的模型，需要另建一套环境，步骤见 [docs/使用教程.md](docs/使用教程.md) 第三章 |
 | 训练 / 微调 | 不支持 | CPU 训练不现实，请用官方 WebUI 配合 GPU |
 | 实时流式输出 | 不支持 | CPU 上实时率约 1.7 倍，一段 5 秒的话要算 8 到 10 秒 |
 
@@ -78,6 +81,8 @@ GPT-SoVITS 是一个少样本语音克隆框架：给一段 3 到 10 秒的参�
 │   ├── fix_segments.py       # 多参考音频抽卡 + 语音识别打分，自动挑最准的一条
 │   ├── gen_candidates.py     # 只生成候选音频（批量）
 │   └── asr_candidates.py     # 对候选音频识别打分
+├── docs/
+│   └── 使用教程.md            # 从零开始的完整流程：下载、部署、说话、唱歌、出片
 └── LICENSE                   # GNU AGPL-3.0
 ```
 
@@ -110,7 +115,7 @@ cd mansui-gpt-sovits
 bash install.sh
 ```
 
-仓库若为私有，克隆和下载发布包都需要先通过认证（例如 `gh auth login`，或直接用带令牌的地址）。
+仓库是公开的，克隆和下载发布包都不需要令牌。如果哪天改回私有，克隆和下载需要先认证（`gh auth login`），或者给 `install.sh` 传 `GH_TOKEN`。
 
 脚本会依次完成：
 
@@ -141,7 +146,7 @@ PYTHON_BIN=/usr/bin/python3.10 bash install.sh
 GH_TOKEN=ghp_xxxxxxxx bash install.sh
 ```
 
-安装成功的标志是最后一段检查全部为 `OK`，并且打印"参考音频数量：104"。装完直接启动：
+安装成功的标志是最后一段检查全部为 `OK`，并且打印"参考音频数量：104"。`install.sh` 只装说话模型，虚拟歌姬模型需要单独下载 `mansui-sovits4.1.7z`，见 [docs/使用教程.md](docs/使用教程.md)。装完直接启动：
 
 ```bash
 bash start.sh
@@ -512,7 +517,7 @@ pipe.init_vits_weights("SoVITS_weights_v2/mansui_e8_s648.pth")
 - **框架**：[RVC-Boss/GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS)，MIT 协议。本仓库不修改其源码，只调用推理接口。
 - **预训练底模**：[lj1995/GPT-SoVITS](https://huggingface.co/lj1995/GPT-SoVITS)，随框架分发，安装脚本自动下载，未在仓库内二次分发。
 - **满穗权重与训练集**：来自第三方分享的 `满穗(GPT-Sovits).zip`，原作者署名"沙特阿拉伯提督"，使用约 100 句语音包训练。原包内的 `AI训练集说明.txt` 一并保留在 `models/` 下。
-- **仓库内不包含**：原包里的 `Sovits 4.1.7z`（虚拟歌姬工具，533 MB，需要另一套代码环境），如有需要请自行获取。
+- **虚拟歌姬模型**：原包里的 `Sovits 4.1`（`config.json` + `G_31200.pth`，534 MB）已作为 Release 的第二个资源 `mansui-sovits4.1.7z` 提供。它属于 so-vits-svc 4.1-Stable，需要另一套代码环境，部署与推理步骤见 [docs/使用教程.md](docs/使用教程.md) 第三章。
 - **代码协议**：本仓库的代码（`app.py`、`config.py`、`install.sh`、`voiceover/` 等）采用 **GNU AGPL-3.0** 协议，全文见 `LICENSE`。
 
   AGPL-3.0 是最强的著佐权协议：任何人分发本仓库代码，或以网络服务的形式对外提供基于本仓库代码的服务，都必须公开其修改后的完整源代码，并保持同样的 AGPL-3.0 授权，不得闭源，也不得改用更宽松的协议。上游 GPT-SoVITS 使用 MIT 协议，MIT 与 AGPL-3.0 兼容，可以合并分发后再以 AGPL-3.0 发布。
